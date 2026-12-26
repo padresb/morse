@@ -1,8 +1,24 @@
 # Tone Telegraph for VioletOS
 
+**Learn, send and decode Morse code.**
+
+Tap the **ⓘ** button at the top right of the main screen for a short guide with examples. Scroll to read more. Tap Back or swipe right from the left edge to return.
+
+<img src="preview.png" width="245" alt="Tone Telegraph in Violet Agent Preview"> <img src="guide.png" width="245" alt="First steps in the Tone Telegraph guide">
+
+[Download v0.2.0](https://github.com/padresb/morse/releases/tag/v0.2.0) · [VioletOS mission #194](https://github.com/Immortal-Protocols/VioletOS/issues/194)
+
+The two screens above are from the AArch64 build in Violet Agent Preview. All 16 host tests passed. The guide works offline and requires no additional permissions.
+
+## Get started
+
 Start with a five-signal listening challenge. Tap **Hear K** and **Hear M** to learn the first pair, then **Start challenge**. The app stays silent until you choose to play or key a tone.
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="practice.png" width="245" alt="Listening challenge with K and M samples"> <img src="feedback.png" width="245" alt="Feedback after mistaking K for M">
+
+</details>
 
 ## Practice by ear
 
@@ -14,7 +30,11 @@ Scores, recent misses and lesson progress are saved under `/data/morse/`. Typed 
 
 ## Send and listen
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="paddles.png" width="245" alt="Iambic paddles with a center squeeze control in dark mode"> <img src="type.png" width="245" alt="Native Violet keyboard, a typed message and the final character’s Morse pattern">
+
+</details>
 
 - **Key** opens a straight key. Tap for a dit, hold for a dah. At the default 15 WPM a dit lasts 80 ms and a dah lasts 240 ms. The decoder treats a press of 160 ms or longer as a dah. A pause of three dits completes a character. Seven dits separate words.
 - **Iambic paddles** repeat the side you hold. Squeeze the two outer paddles to alternate dits and dahs. **Both** does the same with one finger on a single-touch screen. Releasing a squeeze finishes the current mark.
@@ -32,6 +52,6 @@ cargo test --offline -p morse
 
 Use the packaged output so it includes the `audio-out` manifest. The host tests cover 54 Morse symbol round trips, timing boundaries at every supported speed, PCM envelopes and spacing, simulated single and multi-touch input, keyboard entry, adaptive practice and local score persistence. Set `MORSE_RENDER` to an existing directory to capture the SDK test screens as BMPs.
 
-The screenshots are host renders. The AArch64 build passed Violet’s checks. Actual audio output, latency and simultaneous touches on a phone remain unverified.
+The earlier examples are host renders. The AArch64 build passed Violet’s checks. Actual audio output, latency and simultaneous touches on a phone remain unverified.
 
 Built by [@padresb](https://github.com/padresb) for [Immortal-Protocols/VioletOS#194](https://github.com/Immortal-Protocols/VioletOS/issues/194).

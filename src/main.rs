@@ -2,6 +2,17 @@ mod drill;
 mod morse;
 mod sound;
 mod view;
+mod help;
+
+pub const SUBTITLE: &str = "Learn, send and decode Morse code";
+pub const GUIDE: &[(&str, &str)] = &[
+    ("Listen for the rhythm", "Morse code uses short tones called dits and long tones called dahs. A dah lasts three dits. K goes dah dit dah. M goes dah dah."),
+    ("Try a challenge", "In Practice, listen to the two sample letters. Tap Start challenge, then pick the character you hear. Hear again replays the signal without affecting your score."),
+    ("Build your vocabulary", "Get nine of ten signals right to unlock a new character. My scores lets you review each sound and track your accuracy."),
+    ("Send with the key", "In Key, tap for a dit or hold for a dah. Pause to finish each letter. Try a single dit for E."),
+    ("Use both paddles", "Iambic paddles repeat the side you hold. Hold Both to alternate short and long tones."),
+    ("Hear a message", "Type a word and tap Play message. Adjust words per minute (WPM) with minus and plus."),
+];
 
 use std::{io, path::{Path, PathBuf}, sync::mpsc::RecvTimeoutError, time::{Duration, Instant}};
 use violet::{device::*, faceplate as fp, keyboard::{self, Key, Keyboard}, Fonts};
@@ -38,6 +49,7 @@ impl Playback {
 }
 
 struct App {
+    guide: help::Guide,
     dir: PathBuf,
     drill: Drill,
     scores: Option<usize>,
@@ -63,6 +75,7 @@ impl App {
     fn new(dir: &Path, seed: u64) -> Self {
         let saved = Drill::load(dir, seed);
         Self {
+            guide: help::Guide::default(),
             dir: dir.to_owned(), locked: saved.is_err(), unsaved: false,
             drill: saved.unwrap_or_else(|_| Drill::new(seed)), scores: None,
             tab: Tab::Practice, speed: 15, audio: sound::Audio::new(), playing: None,
@@ -166,6 +179,11 @@ impl App {
     }
 
     fn handle(&mut self, e: Event, now: u64) -> bool {
+        let idle = self.down.is_none() && self.slots == [0; 16] && !self.typing;
+        if self.guide.handle(&e, idle) {
+            if self.guide.open() && self.playing.is_some() { self.stop(); }
+            return true;
+        }
         if self.tab == Tab::Type {
             if let Some(key) = keyboard::from_event(&e) {
                 self.key(key,now);
@@ -294,15 +312,18 @@ fn main() -> io::Result<()> {
         let now = clock.elapsed().as_micros() as u64;
         dirty |= app.advance(now);
         let wait = app.wait(now);
+        dirty |= app.guide.tick();
         if focused && dirty {
             view::draw(&app, &mut canvas, &f, &fonts, fp::g(), fp::b(), now);
+            app.guide.draw(&mut canvas, &f);
             screen.show_all(&canvas);
             dirty = false;
         }
-        match events.recv_timeout(wait.saturating_sub(frame.elapsed())) {
+        match events.recv_timeout(app.guide.wait(wait.saturating_sub(frame.elapsed()))) {
             Ok(e) if e.kind == LIFECYCLE && e.value == QUIT => break,
             Ok(e) if e.kind == LIFECYCLE && e.value == FOCUS_LOST => {
                 focused = false;
+                app.guide.cancel_touch();
                 app.cancel();
             }
             Ok(e) if e.focus_gained() => {

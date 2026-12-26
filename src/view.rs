@@ -187,10 +187,18 @@ fn practice(c:&mut Canvas,f:&Typography,a:&App,g:&Roles,b:&Roles) {
         }
     } else {
         c.round_rect(rect(12.,199.,336.,235.),44.,b.key);
-        wave(c,180.,260.,b.ink_1);
-        label(c,f,"Listen for five signals",180.,322.,23.,b.ink_1);
-        label(c,f,"Pick the character you hear each time.",180.,362.,14.,b.ink_2);
-        label(c,f,"Missed ones come back more often.",180.,385.,14.,b.ink_2);
+        if d.scores.iter().all(|score| score.tries == 0) {
+            wave(c,180.,246.,b.ink_1);
+            label(c,f,"Learn Morse by ear",180.,302.,22.,b.ink_1);
+            label(c,f,"Letters are patterns of short and long tones.",180.,337.,14.,b.ink_2);
+            label(c,f,"Tap Hear K and Hear M to compare them.",180.,360.,14.,b.ink_2);
+            label(c,f,"Then try a five-signal challenge.",180.,393.,15.,b.ink_1);
+        } else {
+            wave(c,180.,260.,b.ink_1);
+            label(c,f,"Listen for five signals",180.,322.,23.,b.ink_1);
+            label(c,f,"Pick the character you hear each time.",180.,362.,14.,b.ink_2);
+            label(c,f,"Missed ones come back more often.",180.,385.,14.,b.ink_2);
+        }
     }
 }
 
@@ -216,7 +224,8 @@ fn sending(c:&mut Canvas,f:&Typography,a:&App,g:&Roles,b:&Roles,now:u64) {
     f.label(c,style(14.),"Decoded text",18.,268.,g.ink_2);
     c.round_rect(rect(12.,311.,336.,154.),42.,b.key);
     if a.decoder.text.is_empty() {
-        label(c,f,"Your letters appear here",180.,350.,15.,b.ink_2);
+        label(c,f,"Try a single dot for E",180.,348.,17.,b.ink_1);
+        label(c,f,if a.paddle {"Tap Dit, then pause."} else {"Tap the key briefly, then pause."},180.,379.,14.,b.ink_2);
     } else { text_block(c,f,&a.decoder.text,329.,3,b.ink_1); }
     let mut live = a.decoder.marks.clone();
     if let Some(p)=a.keyer.active {live.push(p.mark);}
@@ -234,7 +243,10 @@ fn sending(c:&mut Canvas,f:&Typography,a:&App,g:&Roles,b:&Roles,now:u64) {
 
 fn typing(c:&mut Canvas,f:&Typography,a:&App,b:&Roles,now:u64) {
     c.round_rect(rect(12.,197.,336.,149.),40.,b.key);
-    if a.message.is_empty() { label(c,f,"Type a message",180.,267.,17.,b.ink_2); }
+    if a.message.is_empty() {
+        label(c,f,"Try typing SOS",180.,252.,18.,b.ink_1);
+        label(c,f,"Tap Play message to hear it in Morse.",180.,284.,14.,b.ink_2);
+    }
     else { text_block(c,f,&a.message,211.,5,b.ink_1); }
     if let Some(p)=a.playing.as_ref() {
         let len=p.plan.last().unwrap().end;
@@ -248,7 +260,7 @@ fn typing(c:&mut Canvas,f:&Typography,a:&App,b:&Roles,now:u64) {
 
 pub fn draw(a:&App,c:&mut Canvas,f:&Typography,fonts:&Fonts,g:&Roles,b:&Roles,now:u64) {
     c.fill(c.bounds(),g.chassis);
-    label(c,f,"Tone Telegraph",180.,55.,18.,g.ink_1);
+    crate::help::header_ink(c,f,"Tone Telegraph",crate::SUBTITLE,g.ink_1,g.ink_2);
     label(c,f,&format!("{} WPM",a.speed),180.,158.,17.,g.ink_1);
     match a.tab {
         Tab::Practice=>practice(c,f,a,g,b),

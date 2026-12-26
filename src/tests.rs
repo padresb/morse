@@ -179,3 +179,28 @@ fn inspect_sdk_renderings() {
     assert!(keyboard::TOP>1070);
     capture(&a,"type",false);
 }
+
+#[test]
+fn guide_keeps_practice_and_blocks_keyboard_input() {
+    let dir = Scratch::new();
+    let mut a = App::new(&dir.0, 42);
+    touch(&mut a, 180, 590, 0);
+    let prompt = a.drill.target;
+    assert!(prompt.is_some() && a.playing.is_some());
+    touch(&mut a, 334, 50, 20);
+    assert!(a.guide.open() && a.playing.is_none());
+    touch(&mut a, 93, 480, 1_000_000);
+    touch(&mut a, 28, 60, 1_100_000);
+    assert!(!a.guide.open());
+    assert_eq!(a.drill.target, prompt);
+    assert_eq!(a.drill.answered, 0);
+
+    touch(&mut a, 289, 101, 1_200_000);
+    a.key(Key::Typed('S'), 1_300_000);
+    touch(&mut a, 334, 50, 1_400_000);
+    assert!(a.guide.open());
+    a.handle(Event {value: 'a' as i32, ..event(TEXT,0,0,0,1_500_000)},1_500_000);
+    touch(&mut a, 28, 60, 1_600_000);
+    assert_eq!(a.message,"S");
+    assert_eq!(a.tab,Tab::Type);
+}
